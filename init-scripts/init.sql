@@ -1,0 +1,14 @@
+
+CREATE DATABASE devices_db;
+CREATE DATABASE orders_db;
+CREATE DATABASE users_db;
+
+
+CREATE USER devices_user WITH ENCRYPTED PASSWORD 'secret';
+CREATE USER orders_user WITH ENCRYPTED PASSWORD 'secret';
+CREATE USER users_user WITH ENCRYPTED PASSWORD 'secret';
+
+GRANT ALL PRIVILEGES ON DATABASE devices_db TO devices_user;
+GRANT ALL PRIVILEGES ON DATABASE orders_db TO orders_user;
+GRANT ALL PRIVILEGES ON DATABASE users_db TO users_user;
+

@@ -1,0 +1,4 @@
+config-start
+update iface descr "Internet service {{product}}-{{customer}}" Ent1.0
+update iface Ent1.0 bandwidth {{bandwidth_down}}/{{bandwidth_up}}Mbps
+config-end

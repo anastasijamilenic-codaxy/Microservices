@@ -1,0 +1,3 @@
+name: "SMBI2021"
+bandwidth_up: [5, 10]
+bandwidth_down: [40, 50]

@@ -1,0 +1,139 @@
+version: "3.8"
+
+services:
+  devices:
+    image: devices:dev
+    build:
+      context: ./Devices
+      dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Database=devices_db;Username=postgres;Password=secret"
+    networks:
+      - docker_internal
+    ports:
+      - "8082:8082"
+    profiles:
+      - dev
+    depends_on:
+      conductor-server:
+        condition: service_healthy
+
+  orders:
+    image: orders:dev
+    build:
+      context: ./Orders
+      dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Database=orders_db;Username=postgres;Password=secret"
+    networks:
+      - docker_internal
+    ports:
+      - "8083:8083"
+    profiles:
+      - dev
+    depends_on:
+      conductor-server:
+        condition: service_healthy
+
+  open-swagger:
+    image: busybox
+    depends_on:
+      - orders
+    entrypoint: ["cmd", "/c", "start http://host.docker.internal:8083/swagger/index.html"]
+    profiles:
+      - debug
+
+
+
+  users:
+    image: users:dev
+    build:
+      context: ./Users
+      dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Database=users_db;Username=postgres;Password=secret"
+    networks:
+      - docker_internal
+    ports:
+      - "8084:8084"
+    profiles:
+      - dev
+    depends_on:
+      conductor-server:
+        condition: service_healthy
+
+  conductor-redis:
+    image: redis:6.2.3-alpine
+    networks:
+      docker_internal:
+        aliases:
+          - rs
+    ports:
+      - "7379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  conductor-elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.11
+    environment:
+      - "ES_JAVA_OPTS=-Xms512m -Xmx1024m"
+      - xpack.security.enabled=false
+      - discovery.type=single-node
+      - network.host=0.0.0.0
+
+    volumes:
+      - esdata-conductor:/usr/share/elasticsearch/data
+    networks:
+      - docker_internal
+    ports:
+      - "9201:9200"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  conductor-server:
+    image: conductor:server
+    build :
+       context: C:\Users\anastasija.milenic\Documents\Conductor\conductor
+       dockerfile: docker/server/Dockerfile
+       args:
+        YARN_OPTS: ${YARN_OPTS}
+
+    container_name: conductor-server1
+    environment:
+      - CONFIG_PROP=config-redis.properties
+      - JAVA_OPTS=-Dpolyglot.engine.WarnInterpreterOnly=false
+    networks:
+      - docker_internal
+    ports:
+      - "8080:8080"
+      - "8127:5000"  
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/metadata/taskdefs"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    links:
+         - conductor-elasticsearch:es
+         - conductor-redis:rs
+    depends_on:
+      conductor-elasticsearch:
+        condition: service_healthy
+      conductor-redis:
+        condition: service_healthy
+
+volumes:
+    esdata-conductor:
+       driver: local
+
+networks:
+  docker_internal:
+    

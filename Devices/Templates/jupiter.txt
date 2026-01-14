@@ -1,0 +1,5 @@
+configure system
+set interface Ethernet1 description "Internet service {{product}}-{{customer}}"
+set interface Ethernet1 bandwidth_up {{bandwidth_up}}Mbps
+set interface Ethernet1 bandwidth_down {{bandwidth_down}}Mbps
+apply configuration

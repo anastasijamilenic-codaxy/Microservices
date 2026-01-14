@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/NewFolder1/" />
+  <Project Path="Devices/Devices.csproj" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="Orders/Orders.csproj" />
+  <Project Path="Users/Users.csproj" />
+</Solution>
